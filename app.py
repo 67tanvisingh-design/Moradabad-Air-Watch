@@ -131,6 +131,47 @@ try:
         "PM10": hourly["pm10"]
     })
 
+    # Historical readings only (exclude forecast)
+    historical_df = df[
+        df["Time"] <= pd.to_datetime(current["time"])
+    ].copy()
+
+    st.markdown("---")
+    st.subheader("📊 Statistical Analysis")
+
+    st.caption(
+        "Descriptive statistics of historical "
+        "model-based air quality readings."
+    )
+
+    if not historical_df.empty:
+
+        stats = historical_df[
+            ["US AQI", "PM2.5", "PM10"]
+        ].agg([
+            "mean",
+            "median",
+            "max",
+            "std"
+        ]).round(2)
+
+        stats.index = [
+            "Mean (Average)",
+            "Median",
+            "Maximum",
+            "Standard Deviation"
+        ]
+
+        st.dataframe(
+            stats,
+            use_container_width=True
+        )
+
+    else:
+        st.warning(
+            "Historical readings are not available yet."
+        )
+
     fig = px.line(
         df,
         x="Time",
