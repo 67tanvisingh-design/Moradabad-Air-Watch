@@ -87,38 +87,96 @@ try:
 
     current = data["current"]
 
-    aqi = current["us_aqi"]
+    # Current AQI
+    aqi_value = current.get("us_aqi")
 
     st.subheader("📍 Current Air Quality")
     st.write("Moradabad, Uttar Pradesh, India")
 
-    st.metric(
-        label="US AQI (Model Estimate)",
-        value=aqi,
-        delta=get_aqi_category(aqi)
-    )
+    if pd.notna(aqi_value):
+
+        aqi = float(aqi_value)
+        category = get_aqi_category(aqi)
+
+        category_colors = {
+            "Good": "#269b65",
+            "Moderate": "#c49a24",
+            "Unhealthy for Sensitive Groups": "#d98235",
+            "Unhealthy": "#d94b65",
+            "Very Unhealthy": "#9955a5",
+            "Hazardous": "#783d48"
+        }
+
+        aqi_color = category_colors[category]
+
+        col1, col2 = st.columns([1, 2])
+
+        with col1:
+            st.metric(
+                "Current US AQI",
+                f"{aqi:.0f}"
+            )
+
+        with col2:
+            st.markdown(
+                f"""
+                <div style="
+                    background-color:{aqi_color}18;
+                    border:1px solid {aqi_color};
+                    padding:18px;
+                    border-radius:14px;
+                    margin-top:5px;
+                ">
+                    <h3 style="color:{aqi_color};">
+                        {category}
+                    </h3>
+                    <p>Current model-estimated air quality</p>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+    else:
+        aqi = None
+        st.warning("Current AQI data is unavailable.")
 
     st.markdown("---")
     st.subheader("🌿 Pollutant Measurements")
 
-    col1, col2, col3 = st.columns(3)
+    pollutants = [
+        ("PM2.5", "pm2_5"),
+        ("PM10", "pm10"),
+        ("Nitrogen Dioxide", "nitrogen_dioxide"),
+        ("Ozone", "ozone")
+    ]
 
-    col1.metric(
-        "PM2.5",
-        f"{current['pm2_5']} µg/m³"
+    columns = st.columns(4)
+
+    for column, (name, key) in zip(columns, pollutants):
+
+        value = current.get(key)
+
+        with column:
+            if pd.notna(value):
+                st.metric(
+                    name,
+                    f"{value:.2f} µg/m³"
+                )
+            else:
+                st.metric(name, "Unavailable")
+
+    st.caption(
+        "Data source: Open-Meteo Air Quality API. "
+        "Values are model estimates, not local station measurements."
     )
 
-    col2.metric(
-        "PM10",
-        f"{current['pm10']} µg/m³"
-    )
-
-    col3.metric(
-        "Nitrogen Dioxide",
-        f"{current['nitrogen_dioxide']} µg/m³"
+    st.caption(
+        f"Last current-data timestamp: {current.get('time', 'Unavailable')}"
     )
 
     st.markdown("---")
+
+    
     st.subheader("📊 Air Quality Trends")
 
     hourly = data["hourly"]
