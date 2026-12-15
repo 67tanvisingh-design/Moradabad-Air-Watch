@@ -12,24 +12,59 @@ st.set_page_config(
 )
 
 st.markdown("""
+
 <style>
 .stApp {
-    background-color: #fff7fb;
+    background: linear-gradient(
+        135deg,
+        #fff7fb,
+        #fce8f2,
+        #fffafd
+    );
 }
+
 h1 {
-    color: #b34d83;
+    color: #a83d75;
+    font-weight: 800;
 }
+
 h2, h3 {
     color: #a64d79;
 }
+
 [data-testid="stMetric"] {
-    background-color: #ffffff;
-    padding: 18px;
-    border-radius: 14px;
-    border: 1px solid #f2cce0;
+    background: rgba(255,255,255,0.9);
+    padding: 22px;
+    border-radius: 18px;
+    border: 1px solid #f0c5dc;
+    box-shadow: 0 4px 14px rgba(179,77,131,0.08);
+}
+
+[data-testid="stMetricValue"] {
+    color: #a83d75;
+    font-weight: 700;
+}
+
+[data-testid="stMetricLabel"] {
+    color: #87516d;
+}
+
+div[data-testid="stPlotlyChart"] {
+    background: white;
+    padding: 12px;
+    border-radius: 18px;
+    border: 1px solid #f3d6e5;
+}
+
+.stSelectbox > div > div {
+    border-radius: 12px;
+}
+
+hr {
+    border-color: #edc5da;
 }
 </style>
-""", unsafe_allow_html=True)
+
 
 # Project title
 st.title("🌸 Moradabad Air Watch")
