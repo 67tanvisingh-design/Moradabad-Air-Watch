@@ -151,25 +151,46 @@ try:
     st.markdown("---")
     st.subheader("📈 AQI History & Forecast")
 
-    aqi_fig = px.line(
-        df,
-        x="Time",
-        y="US AQI",
-        title="Hourly US AQI Trend",
-        markers=True,
-        color_discrete_sequence=["#b34d83"]
-    )
+    
+    st.markdown("---")
+    st.subheader("📈 AQI Trend Analysis")
 
-    st.plotly_chart(
-        aqi_fig,
-        use_container_width=True
-    )
+    # Remove missing AQI values
+    aqi_df = df.dropna(subset=["US AQI"]).copy()
 
-    st.info(
-        "Data provided by Open-Meteo Air Quality API. "
-        "Values are model-based estimates, not official "
-        "CPCB monitoring-station readings."
-    )
+    # Arrange readings by time
+    aqi_df = aqi_df.sort_values("Time")
+
+    if len(aqi_df) > 1:
+
+        aqi_fig = px.line(
+            aqi_df,
+            x="Time",
+            y="US AQI",
+            title="Hourly US AQI Trend",
+            markers=True,
+            color_discrete_sequence=["#b34d83"]
+        )
+
+        aqi_fig.update_yaxes(
+            rangemode="tozero",
+            title="US AQI"
+        )
+
+        aqi_fig.update_layout(
+            plot_bgcolor="white",
+            paper_bgcolor="white",
+            xaxis_title="Date and Time"
+        )
+
+        st.plotly_chart(
+            aqi_fig,
+            use_container_width=True
+        )
+
+    else:
+        st.warning("Not enough AQI readings to display a trend.")
+
 
 except Exception as error:
     st.error("Unable to load air quality data.")
