@@ -310,6 +310,98 @@ try:
             "Not enough historical data to generate insights."
         )
 
+    # Pollutant Comparison Dashboard
+    st.markdown("---")
+    st.subheader("🌿 Pollutant Comparison Dashboard")
+
+    comparison_df = historical_df[
+        ["Time", "PM2.5", "PM10"]
+    ].dropna()
+
+    if not comparison_df.empty:
+
+        # Calculate average concentrations
+        pollutant_averages = comparison_df[
+            ["PM2.5", "PM10"]
+        ].mean()
+
+        # Display average comparison
+        average_df = pd.DataFrame({
+            "Pollutant": ["PM2.5", "PM10"],
+            "Average Concentration": [
+                pollutant_averages["PM2.5"],
+                pollutant_averages["PM10"]
+            ]
+        })
+
+        comparison_fig = px.bar(
+            average_df,
+            x="Pollutant",
+            y="Average Concentration",
+            color="Pollutant",
+            title="Average Pollutant Concentration",
+            color_discrete_sequence=[
+                "#d65a91", "#9575cd"
+            ],
+            text_auto=".2f"
+        )
+
+        comparison_fig.update_layout(
+            paper_bgcolor="white",
+            plot_bgcolor="white",
+            showlegend=False,
+            yaxis_title="Concentration (µg/m³)"
+        )
+
+        st.plotly_chart(
+            comparison_fig,
+            use_container_width=True
+        )
+
+        # Identify highest average pollutant
+        highest_avg = pollutant_averages.idxmax()
+
+        st.info(
+            f"📊 Higher average concentration: "
+            f"**{highest_avg}** "
+            f"({pollutant_averages.max():.2f} µg/m³)"
+        )
+
+        # Interactive pollutant selection
+        st.markdown("### 🔍 Explore Individual Pollutants")
+
+        selected_pollutant = st.selectbox(
+            "Choose a pollutant",
+            ["PM2.5", "PM10"]
+        )
+
+        # Display selected pollutant trend
+        selected_fig = px.line(
+            comparison_df,
+            x="Time",
+            y=selected_pollutant,
+            title=f"{selected_pollutant} Concentration Over Time",
+            markers=True,
+            color_discrete_sequence=["#d65a91"]
+        )
+
+        selected_fig.update_layout(
+            paper_bgcolor="white",
+            plot_bgcolor="white",
+            yaxis_title="Concentration (µg/m³)",
+            xaxis_title="Date and Time"
+        )
+
+        st.plotly_chart(
+            selected_fig,
+            use_container_width=True
+        )
+
+    else:
+        st.warning(
+            "Not enough pollutant data for comparison."
+        )
+
     fig = px.line(
         df,
         x="Time",
