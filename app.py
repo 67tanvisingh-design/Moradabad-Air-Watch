@@ -226,6 +226,90 @@ try:
             "Not enough data for correlation analysis."
         )
 
+    # Automatic Data Insights
+    st.markdown("---")
+    st.subheader("💡 Automatic Data Insights")
+
+    if not historical_df.empty:
+
+        # 1. Average AQI
+        avg_aqi = historical_df["US AQI"].mean()
+
+        st.info(
+            f"📍 Average historical US AQI: "
+            f"{avg_aqi:.2f}"
+        )
+
+        # 2. Most variable pollutant
+        pollutant_std = historical_df[
+            ["PM2.5", "PM10"]
+        ].std()
+
+        most_variable = pollutant_std.idxmax()
+
+        st.write(
+            f"📊 Most variable pollutant: "
+            f"**{most_variable}**"
+        )
+
+        # 3. Highest pollutant reading
+        pollutant_max = historical_df[
+            ["PM2.5", "PM10"]
+        ].max()
+
+        highest_pollutant = pollutant_max.idxmax()
+
+        st.write(
+            f"🔎 Highest pollutant reading: "
+            f"**{highest_pollutant}** "
+            f"({pollutant_max.max():.2f} µg/m³)"
+        )
+
+        # 4. Pollutant correlation
+        if len(historical_df) >= 2:
+
+            pm_correlation = historical_df[
+                ["PM2.5", "PM10"]
+            ].corr().iloc[0, 1]
+
+            if pd.notna(pm_correlation):
+
+                if pm_correlation >= 0.7:
+                    relationship = "strong positive"
+
+                elif pm_correlation >= 0.3:
+                    relationship = "moderate positive"
+
+                elif pm_correlation <= -0.7:
+                    relationship = "strong negative"
+
+                elif pm_correlation <= -0.3:
+                    relationship = "moderate negative"
+
+                else:
+                    relationship = "weak linear"
+
+                st.write(
+                    f"🔗 PM2.5 and PM10 show a "
+                    f"**{relationship} relationship** "
+                    f"(correlation: {pm_correlation:.2f})."
+                )
+
+        # 5. Data variation warning
+        aqi_std = historical_df["US AQI"].std()
+
+        if pd.notna(aqi_std) and aqi_std < 1:
+            st.warning(
+                "⚠️ AQI readings have very little "
+                "variation. Correlations involving "
+                "AQI may be unreliable."
+            )
+
+    else:
+        st.warning(
+            "Not enough historical data to generate insights."
+        )
+
     fig = px.line(
         df,
         x="Time",
