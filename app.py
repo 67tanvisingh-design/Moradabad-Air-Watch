@@ -12,7 +12,6 @@ st.set_page_config(
 )
 
 st.markdown("""
-
 <style>
 .stApp {
     background: linear-gradient(
@@ -56,14 +55,14 @@ div[data-testid="stPlotlyChart"] {
     border: 1px solid #f3d6e5;
 }
 
-.stSelectbox > div > div {
-    border-radius: 12px;
-}
-
 hr {
     border-color: #edc5da;
 }
 </style>
+""", unsafe_allow_html=True)
+
+
+
 
 
 # Project title
