@@ -172,6 +172,60 @@ try:
             "Historical readings are not available yet."
         )
 
+    # Correlation Analysis
+    st.markdown("---")
+    st.subheader("🔗 Correlation Analysis")
+
+    st.caption(
+        "Explore relationships between air quality variables."
+    )
+
+    correlation_data = historical_df[
+        ["US AQI", "PM2.5", "PM10"]
+    ].dropna()
+
+    if len(correlation_data) >= 2:
+
+        correlation_matrix = (
+            correlation_data.corr()
+        ).round(2)
+
+        correlation_fig = px.imshow(
+            correlation_matrix,
+            text_auto=".2f",
+            aspect="auto",
+            color_continuous_scale=[
+                "#e8b4d0",
+                "#ffffff",
+                "#b34d83"
+            ],
+            zmin=-1,
+            zmax=1,
+            title="Air Quality Correlation Heatmap"
+        )
+
+        correlation_fig.update_layout(
+            paper_bgcolor="white",
+            plot_bgcolor="white"
+        )
+
+        st.plotly_chart(
+            correlation_fig,
+            use_container_width=True
+        )
+
+        st.write("Correlation Matrix")
+
+        st.dataframe(
+            correlation_matrix,
+            use_container_width=True
+        )
+
+    else:
+        st.warning(
+            "Not enough data for correlation analysis."
+        )
+
     fig = px.line(
         df,
         x="Time",
