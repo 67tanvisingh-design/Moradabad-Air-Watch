@@ -402,6 +402,97 @@ try:
             "Not enough pollutant data for comparison."
         )
 
+    # Historical Pollution Analysis
+    st.markdown("---")
+    st.subheader("📅 Historical Pollution Analysis")
+
+    if not historical_df.empty:
+
+        daily_df = historical_df.copy()
+
+        daily_df["Date"] = (
+            pd.to_datetime(daily_df["Time"]).dt.floor("D")
+        )
+
+        daily_summary = (
+            daily_df.groupby("Date", as_index=False)
+            [["US AQI", "PM2.5", "PM10"]]
+            .mean()
+            .round(2)
+        )
+
+        if not daily_summary.empty:
+
+            # Daily averages
+            st.markdown("### Daily Average Readings")
+
+            st.dataframe(
+                daily_summary,
+                use_container_width=True,
+                hide_index=True
+            )
+
+            # Highest and lowest AQI days
+            highest_day = daily_summary.loc[
+                daily_summary["US AQI"].idxmax()
+            ]
+
+            lowest_day = daily_summary.loc[
+                daily_summary["US AQI"].idxmin()
+            ]
+
+            col1, col2 = st.columns(2)
+
+            with col1:
+                st.metric(
+                    "Highest Daily AQI",
+                    round(highest_day["US AQI"], 2),
+                    help=str(highest_day["Date"].date())
+                )
+
+            with col2:
+                st.metric(
+                    "Lowest Daily AQI",
+                    round(lowest_day["US AQI"], 2),
+                    help=str(lowest_day["Date"].date())
+                )
+
+            # Select pollutant
+            st.markdown("### Explore Daily Trends")
+
+            daily_pollutant = st.selectbox(
+                "Choose a variable",
+                ["US AQI", "PM2.5", "PM10"],
+                key="daily_pollutant"
+            )
+
+            # Daily trend chart
+            daily_fig = px.line(
+                daily_summary,
+                x="Date",
+                y=daily_pollutant,
+                markers=True,
+                title=f"Daily {daily_pollutant} Trend",
+                color_discrete_sequence=["#d65a91"]
+            )
+
+            daily_fig.update_layout(
+                paper_bgcolor="white",
+                plot_bgcolor="white",
+                xaxis_title="Date",
+                yaxis_title=daily_pollutant
+            )
+
+            st.plotly_chart(
+                daily_fig,
+                use_container_width=True
+            )
+
+    else:
+        st.warning(
+            "Historical data is not available."
+        )
+
     fig = px.line(
         df,
         x="Time",
